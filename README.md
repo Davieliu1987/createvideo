@@ -1,172 +1,315 @@
-# VidLang Studio - MVP v0.3
+# 🎬 VidLang Studio
 
-一个强大的英语对话视频批量生产工具，支持纯文本和基于视觉参考的视频生成。
+**Google Veo 3.1 AI视频生成工具 | AI-Powered Video Generation for English Education**
 
-## 核心功能
+<div align="center">
 
-### 📦 模块一：资产库管理 (Asset Management)
-- 角色管理：维护角色库，包括名称、描述、默认参考图等
-- 场景管理：管理场景模板和参考素材
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![Python](https://img.shields.io/badge/python-3.11+-green.svg)
+![Google Veo](https://img.shields.io/badge/Google%20Veo-3.1-red.svg)
+![Status](https://img.shields.io/badge/status-production%20ready-success.svg)
 
-### 🎬 模块二：项目工作台 (Project Workbench)
-- 项目创建与编辑
-- AI自动生成对话脚本
-- **两种生成模式**：
-  - **Text-Only**: 纯文本生成，适合创意探索
-  - **Based on Visual**: 基于视觉参考生成，适合定向优化
-- 实时Prompt预览
+**[English](#english) | [中文](#chinese)**
 
-### 🚀 模块三：视频生成引擎 (Generation Engine)
-- 多Provider支持（Google Veo、Luma等）
-- 异步任务队列
-- 实时状态监控
-- 自动下载和存储
+</div>
 
-## 技术架构
+---
 
-- **后端**: FastAPI + Python 3.10+
-- **异步任务**: Celery + Redis
-- **数据库**: SQLite (可升级到PostgreSQL)
-- **存储**: 本地存储 (可扩展到S3/GCS)
-- **视频API**: Google Generative AI (Veo)
+<a name="chinese"></a>
 
-## 快速开始
+## 🌟 功能特性
 
-### 1. 环境准备
+VidLang Studio是一个基于**Google Veo 3.1**的AI视频生成工具，专为英语教学视频批量制作设计。
+
+### ✨ 核心功能
+
+- 🎥 **Google Veo 3.1集成** - 真实AI视频生成
+- 🚀 **异步任务队列** - Celery + Redis高性能处理
+- 🎨 **智能Prompt构建** - 自动优化提示词
+- 📊 **项目管理** - 完整的CRUD系统
+- 🎭 **资产库** - 角色和场景管理
+- 🌐 **Web界面** - 友好的用户界面
+- 📡 **REST API** - 完整的API文档
+- 🧪 **Mock模式** - 快速测试无需API调用
+
+### 🎯 使用场景
+
+- 英语教学视频批量生成
+- 对话场景AI视频制作
+- 教育内容自动化生产
+- 语言学习素材创建
+
+---
+
+## 🚀 快速开始
+
+### 环境要求
+
+- Python 3.11+
+- Redis
+- Google Veo API Key
+
+### 一键启动
 
 ```bash
-# 创建虚拟环境
+# 1. 克隆项目
+git clone https://github.com/Davieliu1987/createvideo.git
+cd createvideo
+
+# 2. 安装依赖
 python3 -m venv venv
 source venv/bin/activate  # Windows: venv\Scripts\activate
-
-# 安装依赖
 pip install -r requirements.txt
+
+# 3. 配置环境
+cp env.template .env
+# 编辑 .env 文件，填入你的 Google API Key
+
+# 4. 启动服务
+./start_all.sh
 ```
 
-### 2. 配置环境变量
+### 访问界面
 
-复制 `.env.example` 到 `.env` 并填写配置：
+- 🌐 **主页**: http://localhost:8000
+- 📊 **任务监控**: http://localhost:8000/tasks.html
+- 📖 **API文档**: http://localhost:8000/docs
+
+---
+
+## 📹 创建你的第一个视频
+
+### Web界面方式
+
+1. 访问 http://localhost:8000/tasks.html
+2. 创建项目，填写：
+   - 标题：如"English Greetings Lesson"
+   - 对话脚本：描述场景和对话
+3. 提交任务
+4. 等待5-10分钟
+5. 下载生成的视频
+
+### API调用方式
 
 ```bash
-cp .env.example .env
+# 创建项目
+curl -X POST http://localhost:8000/api/projects \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title":"English Greetings",
+    "dialogue_script":"A bright classroom. Teacher: Good morning! Student: Good morning teacher!",
+    "generation_mode":"text_only"
+  }'
+
+# 提交任务
+curl -X POST http://localhost:8000/api/tasks/submit \
+  -H "Content-Type: application/json" \
+  -d '{"project_id": 1}'
+
+# 查看状态
+curl http://localhost:8000/api/tasks/1
 ```
 
-### 3. 启动服务
+---
 
-```bash
-# 启动Redis
-redis-server
+## 🛠️ 技术架构
 
-# 启动Celery Worker（新终端）
-celery -A app.celery_app worker --loglevel=info
+### 后端技术栈
 
-# 启动FastAPI服务
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
+- **FastAPI** - 现代Python Web框架
+- **SQLAlchemy** - ORM数据库操作
+- **Celery** - 异步任务队列
+- **Redis** - 消息代理
+- **SQLite** - 轻量级数据库
 
-### 4. 访问应用
+### AI集成
 
-- 后台管理界面: http://localhost:8000
-- API文档: http://localhost:8000/docs
+- **Google GenAI SDK** - 官方Python SDK
+- **Veo 3.1 Fast Preview** - 最新AI视频模型
+- **REST API轮询** - 可靠的状态管理
 
-## 项目结构
+### 项目结构
 
 ```
 createvideo/
 ├── app/
-│   ├── main.py              # FastAPI入口
-│   ├── config.py            # 配置管理
-│   ├── database.py          # 数据库连接
-│   ├── celery_app.py        # Celery配置
-│   ├── models/              # 数据模型
-│   │   ├── asset.py
-│   │   ├── project.py
-│   │   └── task.py
-│   ├── providers/           # 视频Provider适配器
-│   │   ├── base.py
-│   │   └── veo.py
-│   ├── routers/             # API路由
-│   │   ├── assets.py
-│   │   ├── projects.py
-│   │   └── tasks.py
-│   ├── tasks/               # Celery任务
-│   │   └── video_generation.py
-│   └── utils/               # 工具函数
-│       ├── prompt_builder.py
-│       └── file_handler.py
-├── frontend/                # 前端界面
-│   ├── index.html
-│   ├── assets.html
-│   ├── projects.html
-│   └── static/
-│       ├── css/
-│       └── js/
-├── storage/                 # 本地文件存储
-│   ├── uploads/
-│   └── outputs/
-├── requirements.txt
-├── .env.example
-└── README.md
+│   ├── providers/
+│   │   ├── veo.py          # Google Veo 3.1集成
+│   │   └── mock.py         # Mock测试提供者
+│   ├── tasks/
+│   │   └── video_generation.py  # Celery任务
+│   ├── routers/
+│   │   ├── tasks.py        # 任务API
+│   │   ├── projects.py     # 项目API
+│   │   └── assets.py       # 资产API
+│   └── main.py             # FastAPI应用
+├── frontend/               # Web界面
+├── storage/
+│   └── outputs/           # 生成的视频
+└── logs/                  # 日志文件
 ```
 
-## 使用指南
+---
 
-### 创建资产
+## 📝 示例Prompt
 
-1. 进入"资产库"页面
-2. 添加角色（如Davie、Lily等）
-3. 上传默认参考图片
-4. 添加场景模板
+### ✅ 优秀的Prompt
 
-### 创建项目
+```
+A bright modern classroom filled with natural sunlight from large windows. 
+A young friendly female English teacher wearing a blue blouse stands 
+confidently near a whiteboard with a warm smile. 
 
-1. 进入"项目工作台"
-2. 填写项目标题和主题关键词
-3. 使用AI生成脚本或手动输入
-4. 选择角色和场景
-5. **选择生成模式**：
-   - 纯文本生成：直接生成
-   - 基于视觉参考：上传参考图/视频
-6. 预览Prompt
-7. 添加到生成队列
+Teacher gesturing warmly: Good morning everyone! Welcome to our English 
+lesson today! Today we are going to learn about daily greetings in English. 
 
-### 监控任务
+Students enthusiastically: Good morning teacher!
 
-1. 进入"任务队列"页面
-2. 查看实时状态
-3. 下载完成的视频
+Teacher clapping: Wonderful! Excellent pronunciation!
+```
 
-## API文档
+**特点**:
+- ✅ 场景描述具体
+- ✅ 人物特征明确
+- ✅ 对话自然流畅
+- ✅ 情绪表达清晰
 
-### 资产管理
+---
 
-- `POST /api/assets/characters` - 创建角色
-- `GET /api/assets/characters` - 获取角色列表
-- `POST /api/assets/scenes` - 创建场景
+## 🔧 配置说明
 
-### 项目管理
+### 环境变量 (.env)
 
-- `POST /api/projects` - 创建项目
-- `GET /api/projects` - 获取项目列表
-- `POST /api/projects/{id}/generate-script` - AI生成脚本
-- `POST /api/projects/{id}/submit` - 提交生成任务
+```bash
+# Google Veo 3.1
+GOOGLE_API_KEY=your_api_key_here
+VEO_MODEL_NAME=veo-3.1-fast-generate-preview
+USE_MOCK_PROVIDER=False
 
-### 任务管理
+# 数据库
+DATABASE_URL=sqlite:///./storage/vidlang.db
 
-- `GET /api/tasks` - 获取任务列表
-- `GET /api/tasks/{id}` - 获取任务详情
-- `GET /api/tasks/{id}/download` - 下载视频
+# Redis
+REDIS_URL=redis://localhost:6379/0
 
-## 开发路线图
+# 代理（如果需要）
+HTTP_PROXY=http://127.0.0.1:4780
+HTTPS_PROXY=http://127.0.0.1:4780
+```
 
-- [x] v0.1: 基础架构和纯文本生成
-- [x] v0.2: 资产库和Prompt构建
-- [x] v0.3: 多模态生成（纯文本+视觉参考）
-- [ ] v0.4: 批量导入和模板系统
-- [ ] v0.5: 视频编辑和后处理
-- [ ] v1.0: 生产环境部署
+### 获取API Key
 
-## 许可证
+1. 访问 [Google AI Studio](https://aistudio.google.com)
+2. 创建API Key
+3. 填入`.env`文件
 
-MIT License
+---
 
+## 📚 文档
+
+- [📖 完整用户指南](FINAL_USER_GUIDE.md)
+- [🎯 快速开始](QUICKSTART.md)
+- [✅ 成功报告](SUCCESS_REPORT.md)
+- [🏗️ 架构文档](ARCHITECTURE.md)
+
+---
+
+## 🎉 验证结果
+
+### 真实生成案例
+
+- ✅ **任务完成**: 成功生成真实AI视频
+- 📦 **文件大小**: 2.4 MB
+- 🎬 **视频格式**: MP4 (H.264)
+- ⏱️ **生成时间**: ~5分钟
+- 🎨 **质量**: 符合Veo 3.1标准
+
+---
+
+## 🤝 贡献
+
+欢迎提交Issue和Pull Request！
+
+---
+
+## 📄 License
+
+MIT License - 详见 [LICENSE](LICENSE) 文件
+
+---
+
+## 🌐 相关链接
+
+- [Google Veo文档](https://ai.google.dev/gemini-api/docs/video)
+- [Google AI Studio](https://aistudio.google.com)
+- [FastAPI文档](https://fastapi.tiangolo.com/)
+
+---
+
+<a name="english"></a>
+
+## 🌟 Features (English)
+
+VidLang Studio is an AI-powered video generation tool based on **Google Veo 3.1**, designed for batch production of English educational videos.
+
+### ✨ Key Features
+
+- 🎥 **Google Veo 3.1 Integration** - Real AI video generation
+- 🚀 **Async Task Queue** - High-performance with Celery + Redis
+- 🎨 **Smart Prompt Builder** - Auto-optimized prompts
+- 📊 **Project Management** - Complete CRUD system
+- 🎭 **Asset Library** - Character and scene management
+- 🌐 **Web Interface** - User-friendly UI
+- 📡 **REST API** - Full API documentation
+- 🧪 **Mock Mode** - Fast testing without API calls
+
+### 🎯 Use Cases
+
+- Batch production of English teaching videos
+- AI video creation for dialogue scenarios
+- Automated educational content production
+- Language learning material creation
+
+---
+
+## 🚀 Quick Start
+
+```bash
+# Clone
+git clone https://github.com/Davieliu1987/createvideo.git
+cd createvideo
+
+# Install
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+
+# Configure
+cp env.template .env
+# Edit .env with your Google API Key
+
+# Run
+./start_all.sh
+```
+
+Visit: http://localhost:8000
+
+---
+
+## 📖 Documentation
+
+- [User Guide](FINAL_USER_GUIDE.md)
+- [Quick Start](QUICKSTART.md)
+- [Success Report](SUCCESS_REPORT.md)
+
+---
+
+<div align="center">
+
+**Made with ❤️ for English Education**
+
+**Powered by Google Veo 3.1**
+
+[⭐ Star us on GitHub](https://github.com/Davieliu1987/createvideo) | [📝 Report Issues](https://github.com/Davieliu1987/createvideo/issues)
+
+</div>
