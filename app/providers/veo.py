@@ -109,10 +109,11 @@ class VeoProvider(BaseVideoProvider):
             状态字典
         """
         try:
-            # 简化方法：使用REST API直接查询operation状态
-            # 绕过SDK的SSL问题
+            # 使用REST API查询operation状态
+            # 优化：独立Session + 重试机制 + 连接池优化
             import requests
             import os
+            import time
             
             # 构建REST API URL
             api_url = f"https://generativelanguage.googleapis.com/v1beta/{operation_name}"
@@ -125,14 +126,51 @@ class VeoProvider(BaseVideoProvider):
                     'https': os.getenv('HTTPS_PROXY') or os.getenv('HTTP_PROXY')
                 }
             
-            # 发起请求（增加超时时间）
-            response = requests.get(
-                api_url,
-                params={'key': self.api_key},
-                proxies=proxies,
-                timeout=120  # 增加到2分钟
-            )
-            response.raise_for_status()
+            # 创建独立Session，避免Celery环境中的连接池问题
+            session = requests.Session()
+            
+            # 重试机制：最多3次
+            response = None
+            last_error = None
+            
+            try:
+                for retry_count in range(3):
+                    try:
+                        response = session.get(
+                            api_url,
+                            params={'key': self.api_key},
+                            proxies=proxies,
+                            timeout=60,  # 单次请求60秒超时
+                            headers={'Connection': 'close'}  # 强制关闭连接，避免keep-alive问题
+                        )
+                        response.raise_for_status()
+                        break  # 成功则退出重试循环
+                        
+                    except requests.exceptions.Timeout as e:
+                        last_error = e
+                        logger.warning(f"Timeout on attempt {retry_count + 1}/3, retrying in 5s...")
+                        if retry_count < 2:  # 还有重试机会
+                            time.sleep(5)
+                            continue
+                        else:  # 已经是第3次
+                            logger.error(f"Failed after 3 attempts: {str(e)}")
+                            raise
+                            
+                    except Exception as e:
+                        last_error = e
+                        logger.error(f"Request failed on attempt {retry_count + 1}/3: {str(e)}")
+                        if retry_count < 2:
+                            time.sleep(5)
+                            continue
+                        else:
+                            raise
+                
+                if response is None:
+                    raise Exception(f"All 3 retry attempts failed: {str(last_error)}")
+                    
+            finally:
+                # 确保关闭session
+                session.close()
             
             op_data = response.json()
             
@@ -223,6 +261,7 @@ class VeoProvider(BaseVideoProvider):
             
             # 使用REST API下载文件
             import requests
+            import time
             
             # 从URI提取文件ID并构建正确的下载URL
             # URI格式: https://generativelanguage.googleapis.com/v1beta/files/{file_id}:download?alt=media
@@ -243,23 +282,49 @@ class VeoProvider(BaseVideoProvider):
                     'https': os.getenv('HTTPS_PROXY') or os.getenv('HTTP_PROXY')
                 }
             
-            # 下载文件（使用API Key和alt=media参数）
-            logger.info(f"Requesting: {download_url}")
-            response = requests.get(
-                download_url,
-                params={'key': self.api_key, 'alt': 'media'},
-                proxies=proxies,
-                stream=True,
-                timeout=300,
-                allow_redirects=True
-            )
-            response.raise_for_status()
+            # 创建独立Session并重试下载
+            session = requests.Session()
+            downloaded = False
+            last_error = None
             
-            # 保存文件
-            with open(output_path, 'wb') as f:
-                for chunk in response.iter_content(chunk_size=8192):
-                    if chunk:
-                        f.write(chunk)
+            try:
+                for retry_count in range(3):
+                    try:
+                        logger.info(f"Download attempt {retry_count + 1}/3: {download_url}")
+                        response = session.get(
+                            download_url,
+                            params={'key': self.api_key, 'alt': 'media'},
+                            proxies=proxies,
+                            stream=True,
+                            timeout=120,  # 下载超时2分钟
+                            allow_redirects=True,
+                            headers={'Connection': 'close'}
+                        )
+                        response.raise_for_status()
+                        
+                        # 保存文件
+                        with open(output_path, 'wb') as f:
+                            for chunk in response.iter_content(chunk_size=8192):
+                                if chunk:
+                                    f.write(chunk)
+                        
+                        downloaded = True
+                        break  # 下载成功，退出重试
+                        
+                    except Exception as e:
+                        last_error = e
+                        logger.warning(f"Download failed on attempt {retry_count + 1}/3: {str(e)}")
+                        if retry_count < 2:
+                            time.sleep(5)
+                            continue
+                        else:
+                            raise
+                
+                if not downloaded:
+                    raise Exception(f"Failed to download after 3 attempts: {str(last_error)}")
+                    
+            finally:
+                session.close()
             
             file_size = os.path.getsize(output_path)
             logger.info(f"✅ Video downloaded successfully: {output_path} ({file_size/1024/1024:.2f} MB)")
@@ -267,6 +332,7 @@ class VeoProvider(BaseVideoProvider):
             # 验证文件大小
             if file_size < 100000:  # 小于100KB可能有问题
                 logger.warning(f"⚠️  Video file seems too small: {file_size} bytes")
+                raise Exception(f"Downloaded video file too small: {file_size} bytes")
             
             return output_path
             
