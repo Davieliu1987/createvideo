@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>资产库管理 - VidLang Studio</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">🎬 VidLang Studio v0.3</div>
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="/">首页</a></li>
+                    <li><a href="/assets.html" class="active">资产库</a></li>
+                    <li><a href="/projects.html">项目工作台</a></li>
+                    <li><a href="/tasks.html">任务队列</a></li>
+                    <li><a href="/docs" target="_blank">API文档</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- 角色管理 -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">👥 角色管理</h2>
+                <button class="btn btn-primary" onclick="showCreateCharacterModal()">+ 添加角色</button>
+            </div>
+            
+            <div id="charactersContainer">
+                <div class="loading"><div class="spinner"></div></div>
+            </div>
+        </div>
+
+        <!-- 场景管理 -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">🏞️ 场景管理</h2>
+                <button class="btn btn-primary" onclick="showCreateSceneModal()">+ 添加场景</button>
+            </div>
+            
+            <div id="scenesContainer">
+                <div class="loading"><div class="spinner"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建角色模态框 -->
+    <div id="createCharacterModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">添加角色</h3>
+                <span class="modal-close" onclick="closeModal('createCharacterModal')">&times;</span>
+            </div>
+            <form id="characterForm" onsubmit="createCharacter(event)">
+                <div class="form-group">
+                    <label class="form-label">角色名称 *</label>
+                    <input type="text" name="name" class="form-control" required placeholder="例如：Davie">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">描述</label>
+                    <textarea name="description" class="form-control" placeholder="角色描述..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">默认Prompt</label>
+                    <textarea name="default_prompt" class="form-control" placeholder="例如：A friendly English teacher with a warm smile..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">参考图片</label>
+                    <input type="file" id="characterImage" class="form-control" accept="image/*">
+                </div>
+                <div class="text-right">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('createCharacterModal')">取消</button>
+                    <button type="submit" class="btn btn-primary">创建</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 创建场景模态框 -->
+    <div id="createSceneModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">添加场景</h3>
+                <span class="modal-close" onclick="closeModal('createSceneModal')">&times;</span>
+            </div>
+            <form id="sceneForm" onsubmit="createScene(event)">
+                <div class="form-group">
+                    <label class="form-label">场景名称 *</label>
+                    <input type="text" name="name" class="form-control" required placeholder="例如：Classroom">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">描述</label>
+                    <textarea name="description" class="form-control" placeholder="场景描述..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">默认Prompt</label>
+                    <textarea name="default_prompt" class="form-control" placeholder="例如：A bright modern classroom with whiteboard..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">参考图片</label>
+                    <input type="file" id="sceneImage" class="form-control" accept="image/*">
+                </div>
+                <div class="text-right">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('createSceneModal')">取消</button>
+                    <button type="submit" class="btn btn-primary">创建</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/js/assets.js"></script>
+</body>
+</html>
+

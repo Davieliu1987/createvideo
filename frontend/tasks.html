@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>任务队列 - VidLang Studio</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">🎬 VidLang Studio v0.3</div>
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="/">首页</a></li>
+                    <li><a href="/assets.html">资产库</a></li>
+                    <li><a href="/projects.html">项目工作台</a></li>
+                    <li><a href="/tasks.html" class="active">任务队列</a></li>
+                    <li><a href="/docs" target="_blank">API文档</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- 控制面板 -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">🚀 任务队列</h2>
+                <div class="flex gap-1">
+                    <label style="display: flex; align-items: center; gap: 0.5rem;">
+                        状态筛选:
+                        <select id="statusFilter" class="form-control" style="width: auto;" onchange="loadTasks()">
+                            <option value="">全部</option>
+                            <option value="pending">待处理</option>
+                            <option value="processing">处理中</option>
+                            <option value="completed">已完成</option>
+                            <option value="failed">失败</option>
+                        </select>
+                    </label>
+                    <button class="btn btn-secondary btn-sm" onclick="loadTasks()">刷新</button>
+                    <label style="display: flex; align-items: center; gap: 0.5rem;">
+                        <input type="checkbox" id="autoRefresh" onchange="toggleAutoRefresh()">
+                        自动刷新 (10s)
+                    </label>
+                </div>
+            </div>
+            
+            <div id="tasksContainer">
+                <div class="loading"><div class="spinner"></div></div>
+            </div>
+        </div>
+
+        <!-- 统计信息 -->
+        <div class="grid grid-3">
+            <div class="card" style="text-align: center;">
+                <div style="font-size: 2rem; color: var(--primary-color); font-weight: bold;" id="pendingCount">-</div>
+                <div style="color: var(--text-secondary); margin-top: 0.5rem;">待处理</div>
+            </div>
+            <div class="card" style="text-align: center;">
+                <div style="font-size: 2rem; color: var(--warning-color); font-weight: bold;" id="processingCount">-</div>
+                <div style="color: var(--text-secondary); margin-top: 0.5rem;">处理中</div>
+            </div>
+            <div class="card" style="text-align: center;">
+                <div style="font-size: 2rem; color: var(--success-color); font-weight: bold;" id="completedCount">-</div>
+                <div style="color: var(--text-secondary); margin-top: 0.5rem;">已完成</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 任务详情模态框 -->
+    <div id="taskDetailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">任务详情</h3>
+                <span class="modal-close" onclick="closeModal('taskDetailModal')">&times;</span>
+            </div>
+            <div id="taskDetailContent">
+                <div class="loading"><div class="spinner"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/tasks.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目工作台 - VidLang Studio</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">🎬 VidLang Studio v0.3</div>
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="/">首页</a></li>
+                    <li><a href="/assets.html">资产库</a></li>
+                    <li><a href="/projects.html" class="active">项目工作台</a></li>
+                    <li><a href="/tasks.html">任务队列</a></li>
+                    <li><a href="/docs" target="_blank">API文档</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- 创建项目卡片 -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">✨ 创建新项目</h2>
+            </div>
+            
+            <form id="projectForm" onsubmit="submitProject(event)">
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label class="form-label">项目标题 *</label>
+                        <input type="text" name="title" class="form-control" required placeholder="例如：日常问候对话">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">主题关键词</label>
+                        <div class="flex gap-1">
+                            <input type="text" name="topic_keyword" class="form-control" placeholder="例如：greetings" id="topicKeyword">
+                            <button type="button" class="btn btn-success" onclick="generateScript()">AI生成脚本</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label class="form-label">对话脚本 *</label>
+                        <textarea name="dialogue_script" class="form-control" required placeholder="输入对话内容..." style="min-height: 150px;" id="dialogueScript"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">知识点</label>
+                        <textarea name="knowledge_points" class="form-control" placeholder="输入知识点..." style="min-height: 150px;" id="knowledgePoints"></textarea>
+                    </div>
+                </div>
+                
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label class="form-label">选择角色</label>
+                        <select name="character_id" class="form-control" id="characterSelect" onchange="updatePromptPreview()">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">选择场景</label>
+                        <select name="scene_id" class="form-control" id="sceneSelect" onchange="updatePromptPreview()">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">生成模式 *</label>
+                    <div class="flex gap-2" style="margin-top: 0.5rem;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="radio" name="generation_mode" value="text_only" checked onchange="toggleVisualUpload()">
+                            <span>📝 纯文本生成 (Text-Only)</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="radio" name="generation_mode" value="based_on_visual" onchange="toggleVisualUpload()">
+                            <span>🖼️ 基于视觉参考 (Based on Visual)</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group" id="visualUploadGroup" style="display: none;">
+                    <label class="form-label">上传视觉参考</label>
+                    <input type="file" id="visualReference" class="form-control" accept="image/*,video/*">
+                    <small style="color: var(--text-secondary); margin-top: 0.5rem; display: block;">
+                        如果不上传，将使用选中角色的默认参考图
+                    </small>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Prompt预览</label>
+                    <div id="promptPreview" style="background: var(--bg-color); padding: 1rem; border-radius: 6px; min-height: 100px; white-space: pre-wrap; font-family: monospace; font-size: 0.875rem;">
+                        填写表单后将自动生成预览...
+                    </div>
+                </div>
+                
+                <div class="text-right">
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()">重置</button>
+                    <button type="submit" class="btn btn-primary">创建并提交到队列</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 项目列表 -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">📋 项目列表</h2>
+                <button class="btn btn-secondary btn-sm" onclick="loadProjects()">刷新</button>
+            </div>
+            
+            <div id="projectsContainer">
+                <div class="loading"><div class="spinner"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/projects.js"></script>
+</body>
+</html>
+
